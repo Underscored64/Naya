@@ -1,7 +1,0 @@
-task 08b: refonte visuelle — blanc pur, gris, rayon unique 16px, vert = boutons + nav active
-
-- tokens: --bg blanc pur, --surface-soft, echelle grise, --radius 16px unique, 2 niveaux de verre (nav 88/16, card 92/10)
-- base.css: fond blanc, .glass-nav edge-to-edge (sans marge/ombre), .glass-card douce, .btn-primary vert
-- vert retire des liens/titres/bordures/chips/figures (spark, priorite, nouveau client, pastille accueil, pastilles N -> ink)
-- formulaires vente/dépense en .surface-card blanc plein (sans glass)
-- rayon unique partout, tsc + build ok
