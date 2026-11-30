@@ -38,7 +38,7 @@ export default function Accueil() {
     return (
       <section className="app-screen" aria-label="Accueil">
         <div className="glass-card app-welcome">
-          <span className="icon-pill icon-pill--active app-welcome__icon">
+          <span className="icon-pill app-welcome__icon">
             <Sparkles size={20} aria-hidden />
           </span>
           <h2 className="app-welcome__title">Bienvenue sur Naya</h2>

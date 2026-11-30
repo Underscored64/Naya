@@ -35,7 +35,7 @@ export default function ExpenseForm() {
   };
 
   return (
-    <section className="glass-card app-entry" aria-label="Nouvelle dépense">
+    <section className="surface-card app-entry" aria-label="Nouvelle dépense">
       <h2 className="app-entry__title">Nouvelle dépense</h2>
 
       <label className="app-field">

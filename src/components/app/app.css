@@ -2,15 +2,16 @@
    glass/motion classes from styles/base.css. docs/DESIGN.md §7, §2, §5, §4. */
 
 /* ---- App shell: full-screen, not a centered card (docs/DESIGN.md §6, task 08)
-   Fixed left sidebar on desktop (>= 768px), floating .glass-nav on mobile, the
-   content filling the rest of the screen. Structure only — no motion (task 09). */
+   Fixed left sidebar on desktop (>= 768px), edge-to-edge .glass-nav on mobile,
+   the content filling the rest of the screen. Structure only — no motion. */
 .app-shell {
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
 }
 
-/* The fixed left sidebar (desktop only). */
+/* The fixed left sidebar (desktop only). Edge-to-edge glass-nav: no margin, no
+   floating shadow — just a 1px hairline where it meets the content. */
 .app-sidebar {
   display: none;
 }
@@ -25,8 +26,10 @@
     min-height: 100dvh;
     padding: var(--space-4) var(--space-3);
     gap: var(--space-2);
-    border-right: 1px solid var(--glass-border);
-    background: var(--surface);
+    border-right: 1px solid var(--grey-light);
+    background: var(--glass-nav-bg);
+    -webkit-backdrop-filter: blur(var(--glass-nav-blur));
+    backdrop-filter: blur(var(--glass-nav-blur));
     position: sticky;
     top: 0;
   }
@@ -44,7 +47,7 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: var(--radius-pill, 999px);
+  border-radius: var(--radius);
   background: var(--accent);
   color: #fff;
   font-weight: 800;
@@ -72,7 +75,7 @@
   gap: var(--space-2);
   width: 100%;
   padding: var(--space-2);
-  border-radius: var(--radius-row);
+  border-radius: var(--radius);
   color: var(--ink-soft);
   text-decoration: none;
   text-align: left;
@@ -83,9 +86,10 @@
   font-weight: 600;
 }
 
+/* Active nav item — the single allowed non-button use of green. */
 .app-navitem.is-active {
-  background: var(--accent-soft);
-  color: var(--ink);
+  background: var(--accent);
+  color: #fff;
 }
 
 .app-navitem__label {
@@ -95,7 +99,7 @@
 /* Paramètres sits at the bottom of the sidebar. */
 .app-navitem--settings {
   margin-top: auto;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--grey-light);
   padding-top: var(--space-3);
 }
 
@@ -133,8 +137,8 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-pill, 999px);
-  background: var(--accent);
+  border-radius: var(--radius);
+  background: var(--ink);
   color: #fff;
   font-weight: 800;
 }
@@ -155,21 +159,23 @@
 }
 
 @media (max-width: 767px) {
-  /* Room so the floating bottom bar never hides the last item. */
+  /* Room so the bottom bar never hides the last item. */
   .app-scroll {
     padding-bottom: calc(var(--space-6, 96px) + var(--space-3));
   }
 }
 
-/* Mobile floating bar — only the .glass-nav. Hidden on desktop. */
+/* Mobile bar — edge-to-edge .glass-nav, no margin/shadow. Hidden on desktop. */
 .glass-nav {
   position: fixed;
-  left: var(--space-4);
-  right: var(--space-4);
-  bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--grey-light);
   z-index: 50;
 }
 
@@ -195,6 +201,7 @@
   padding: 4px 0;
 }
 
+/* Active mobile nav item — the single allowed non-button use of green. */
 .glass-nav__item.is-active {
   color: var(--accent);
 }
@@ -243,10 +250,14 @@
   justify-items: center;
 }
 
+/* The welcome illustration is a neutral grey pill — green stays on buttons and
+   the active nav only. */
 .app-welcome__icon {
   width: 48px;
   height: 48px;
-  border-radius: 16px;
+  border-radius: var(--radius);
+  background: var(--grey-light);
+  color: var(--grey);
 }
 
 .app-welcome__title {
@@ -281,7 +292,7 @@
   line-height: 1;
 }
 
-/* Fine 30-day balance line, no axes. */
+/* Fine 30-day balance line, no axes. Neutral grey — green stays on buttons only. */
 .app-spark {
   width: 100%;
   height: 64px;
@@ -290,7 +301,7 @@
 }
 
 .app-spark__line {
-  stroke: var(--accent-green);
+  stroke: var(--ink-soft);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -355,8 +366,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
+  border: 1px solid var(--grey-light);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--ink-soft);
   transition: color 160ms ease, background 160ms ease, transform 160ms ease;
@@ -364,7 +375,7 @@
 
 .app-iconbtn:hover {
   color: var(--warn);
-  background: var(--accent-soft);
+  background: var(--surface-soft);
   transform: scale(1.05);
 }
 
@@ -380,7 +391,7 @@
   gap: var(--space-3);
   margin-top: var(--space-3);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--grey-light);
 }
 
 .app-need-form__row {
@@ -404,7 +415,7 @@
   min-height: 44px;
   padding: 0 var(--space-3);
   border: 1px solid var(--grey-light);
-  border-radius: var(--radius-row);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -421,30 +432,30 @@
 }
 
 .app-prio-pick--on {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--grey-light);
+  border-color: var(--grey);
+  color: var(--ink);
   font-weight: 600;
 }
 
-/* Priority chip coloured by level. */
+/* Priority chip — neutral greys, never green (green = buttons only). */
 .app-need__prio {
   font-size: 0.72rem;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--grey-light);
   color: var(--ink-soft);
   white-space: nowrap;
 }
 
 .app-need__prio--indispensable {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--grey-light);
+  color: var(--ink);
 }
 
 .app-need__prio--important {
-  background: var(--accent-soft);
-  color: var(--accent-green);
+  background: var(--grey-light);
+  color: var(--ink-soft);
 }
 
 .app-need__prio--confort {
@@ -492,7 +503,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--grey-light);
 }
 
 .app-settings__title {
@@ -512,21 +523,27 @@
   min-height: 44px;
   padding: 0 var(--space-3);
   border: 1px solid var(--grey-light);
-  border-radius: var(--radius-row);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
 }
 
-/* Icon-pill tone variants for the notifications. */
+/* Icon-pill tone variants — neutral greys; green stays on buttons + active nav.
+   A "good" notification reads as calm grey, not green. */
 .icon-pill--warn {
-  background: var(--accent-soft);
+  background: var(--grey-light);
   color: var(--warn);
 }
 
 .icon-pill--info {
-  background: var(--accent-soft);
-  color: var(--accent-green);
+  background: var(--grey-light);
+  color: var(--grey);
+}
+
+.icon-pill--positive {
+  background: var(--grey-light);
+  color: var(--ink-soft);
 }
 
 /* ---- Settings sheet ---- */
@@ -555,7 +572,7 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius);
   animation: sheet-up 240ms ease;
 }
 
@@ -587,7 +604,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--grey-light);
-  border-radius: var(--radius-row);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -595,8 +612,8 @@
 }
 
 .settings-action:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--grey);
+  color: var(--ink);
 }
 
 .settings-action--danger {
@@ -609,6 +626,14 @@
 }
 
 /* ---- Saisie: entry forms + today's lists (task 06) ---- */
+/* A form is a solid, fully readable surface — NOT a glass element. */
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--grey-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+}
+
 .app-entry {
   display: flex;
   flex-direction: column;
@@ -645,7 +670,7 @@
   gap: var(--space-2);
 }
 
-/* "Nouveau client" link under the client select. */
+/* "Nouveau client" link under the client select — grey, not green. */
 .app-entry__newclient {
   align-self: flex-start;
   margin-top: var(--space-2);
@@ -656,7 +681,7 @@
   border: none;
   padding: 0;
   cursor: pointer;
-  color: var(--accent);
+  color: var(--ink-soft);
   font: inherit;
   font-size: 0.82rem;
 }
@@ -686,14 +711,14 @@
 .app-input {
   background: var(--surface);
   border: 1px solid var(--grey-light);
-  border-radius: var(--radius-row);
+  border-radius: var(--radius);
   padding: var(--space-3);
   font: inherit;
   color: var(--ink);
 }
 
 .app-input:focus {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--grey);
   outline-offset: 1px;
 }
 
@@ -826,11 +851,12 @@
   gap: var(--space-3);
 }
 
-/* A client who owes nothing is shown discreetly, never as an error. */
+/* A client who owes nothing is shown discreetly, never as an error. The owed
+   figure is ink (not green) — green stays reserved for buttons. */
 .app-debt__figure {
   font-weight: 700;
   font-size: 1.05rem;
-  color: var(--accent);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 

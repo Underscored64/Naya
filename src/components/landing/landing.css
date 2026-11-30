@@ -29,13 +29,13 @@
   gap: var(--space-5);
   min-height: 44px;
   padding: var(--space-2) var(--space-4) var(--space-2) var(--space-5);
-  border: 1px solid var(--glass-border);
-  border-radius: 999px;
-  /* liquid glass: translucent fill + blurred backdrop + rose halo */
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow-float), 0 18px 40px -22px var(--glow-accent);
+  border: 1px solid var(--grey-light);
+  border-radius: var(--radius);
+  /* Soft glass card level — readable, no halo. */
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(var(--glass-card-blur));
+  -webkit-backdrop-filter: blur(var(--glass-card-blur));
+  box-shadow: var(--shadow-soft);
 }
 
 .landing-nav__actions {
@@ -52,17 +52,17 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid var(--glass-border);
-  border-radius: 999px;
-  background: var(--glass-bg);
-  color: var(--ink);
+  border: 1px solid var(--grey-light);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--grey);
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .theme-toggle:hover {
-  background: color-mix(in srgb, var(--accent-soft) 60%, transparent);
-  border-color: var(--accent);
+  background: var(--surface-soft);
+  border-color: var(--grey);
 }
 
 .landing-nav__brand {
@@ -129,7 +129,7 @@
 
 .landing-hero__subtitle {
   font-size: 1.125rem;
-  color: var(--silver-dark);
+  color: var(--ink-soft);
   max-width: 42ch;
 }
 
@@ -145,8 +145,8 @@
   }
 }
 
-/* ---- Hero floating visual: glass cards stacked in depth (DESIGN §3/§4) ---- */
-/* Local radial behind the cards so the liquid glass reads on the gradient. */
+/* ---- Hero floating visual: soft cards stacked in depth (DESIGN §3/§4) ---- */
+/* Grey separation behind the cards — no green glow. */
 .landing-float {
   position: relative;
   align-self: start;
@@ -158,7 +158,7 @@
   inset: -12% -10% -6% -8%;
   background: radial-gradient(
     60% 55% at 60% 35%,
-    var(--accent-soft),
+    var(--surface-soft),
     transparent 70%
   );
   filter: blur(20px);
@@ -172,13 +172,12 @@
   flex-direction: column;
   justify-content: center;
   padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--grey-light);
   border-radius: var(--radius);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  /* rose halo, additive, never replaces --shadow-float */
-  box-shadow: var(--shadow-float), 0 30px 60px -20px var(--glow-accent);
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(var(--glass-card-blur));
+  -webkit-backdrop-filter: blur(var(--glass-card-blur));
+  box-shadow: var(--shadow-soft);
 }
 
 /* Back card: a day notification, up and slightly back. */
@@ -225,7 +224,7 @@
 }
 
 .landing-float__big--ok {
-  color: var(--ok);
+  color: var(--ink);
 }
 
 .landing-float__figure {
@@ -242,13 +241,14 @@
 }
 
 .landing-float__hint--warn {
-  color: var(--danger);
+  color: var(--warn);
 }
 
+/* The forecast curve is a neutral line — green stays on buttons only. */
 .landing-float__curve {
   width: 100%;
   height: 40px;
-  color: var(--accent);
+  color: var(--grey);
   display: block;
 }
 
@@ -301,8 +301,9 @@
   gap: var(--space-3);
 }
 
+/* Step icons are neutral grey — green is reserved for buttons only. */
 .landing-step__icon {
-  color: var(--accent);
+  color: var(--grey);
 }
 
 .landing-step__title {
@@ -310,7 +311,7 @@
 }
 
 .landing-step__text {
-  color: var(--silver-dark);
+  color: var(--ink-soft);
 }
 
 /* ---- Call to action ---- */
@@ -332,7 +333,7 @@
 }
 
 .landing-cta__text {
-  color: var(--silver-dark);
+  color: var(--ink-soft);
   max-width: 46ch;
 }
 
@@ -340,14 +341,14 @@
   font-size: 0.85rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--silver-dark);
+  color: var(--ink-soft);
 }
 
 /* ---- Footer ---- */
 .landing-footer {
   margin-top: auto;
   text-align: center;
-  color: var(--silver-dark);
+  color: var(--ink-soft);
   font-size: 0.9rem;
 }
 

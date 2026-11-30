@@ -1,37 +1,26 @@
 :root {
   /* Colors (light) — docs/DESIGN.md §1, single source of truth.
-     Green is the ONLY vivid accent. No pink/peach anywhere. */
-  --bg: #f7f6f4;
-  --bg-2: #efece8;
+     White-dominant, grey secondary, green (#3c6e71) used ONLY on primary
+     buttons and the active nav icon. No pink/peach, no green noise. */
+  --bg: #ffffff; /* pure white main background */
+  --surface-soft: #f5f5f6; /* light separation zones behind cards */
   --surface: #ffffff;
   --ink: #1c1c1e;
-  --ink-soft: #6b6b70;
-  --grey: #9a9a9e;
-  --grey-light: #e4e3e1;
-  --accent: #3c6e71; /* green: primary action, active states, success */
-  --accent-soft: #dde9e9;
+  --ink-soft: #6b6b70; /* secondary text */
+  --grey: #8e8e93; /* inactive icons, tertiary text */
+  --grey-light: #e5e5e7; /* borders, separators */
+  --accent: #3c6e71; /* green: primary buttons + active nav icon ONLY */
   --warn: #b4532a; /* "ça ne va pas", manque d'argent */
 
-  /* Backwards-compatible aliases for legacy css (app.css, landing.css,
-     base.css). New code should reference --grey / --warn / --accent. */
-  --silver: var(--grey);
-  --silver-dark: var(--ink-soft);
-  --danger: var(--warn);
-  --ok: var(--accent);
-  --accent-green: var(--accent);
+  /* Two glass levels, moderate (readability first). */
+  --glass-nav-bg: rgba(255, 255, 255, 0.88);
+  --glass-nav-blur: 16px;
+  --glass-card-bg: rgba(255, 255, 255, 0.92);
+  --glass-card-blur: 10px;
 
-  /* Liquid glass — docs/DESIGN.md §2 */
-  --glass-bg: rgba(255, 255, 255, 0.55);
-  --glass-border: rgba(255, 255, 255, 0.6);
-  --glass-blur: blur(20px) saturate(160%);
-  --glass-blur-soft: blur(10px);
-  --glow-accent: rgba(60, 110, 113, 0.35); /* green halo */
-
-  /* Shape and elevation */
-  --radius: 20px;
-  --radius-card: 24px;
-  --radius-row: 16px;
-  --shadow-float: 0 12px 32px rgba(28, 28, 30, 0.1), 0 2px 6px rgba(28, 28, 30, 0.06);
+  /* Shape and elevation. ONE radius, used everywhere. */
+  --radius: 16px;
+  --shadow-soft: 0 8px 24px rgba(28, 28, 30, 0.06), 0 2px 6px rgba(28, 28, 30, 0.04);
 
   /* Spacing scale */
   --space-1: 4px;
@@ -52,46 +41,32 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #15171a;
-    --bg-2: #1b1e22;
+    --surface-soft: #1b1e22;
     --surface: #1f2226;
     --ink: #f2f1ef;
     --ink-soft: #a9acb1;
     --grey: #7d8086;
     --grey-light: #2a2d31;
     --accent: #4d8a8d;
-    --accent-soft: rgba(77, 138, 141, 0.2);
     --warn: #e08a5f;
-    --silver: var(--grey);
-    --silver-dark: var(--ink-soft);
-    --danger: var(--warn);
-    --ok: var(--accent);
-    --accent-green: var(--accent);
-    --glass-bg: rgba(31, 34, 38, 0.55);
-    --glass-border: rgba(255, 255, 255, 0.08);
-    --glow-accent: rgba(77, 138, 141, 0.25);
-    --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
+    --glass-nav-bg: rgba(31, 34, 38, 0.88);
+    --glass-card-bg: rgba(31, 34, 38, 0.92);
+    --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
   }
 }
 
 /* Dark theme: manual override (button toggles [data-theme] on <html>) */
 :root[data-theme="dark"] {
   --bg: #15171a;
-  --bg-2: #1b1e22;
+  --surface-soft: #1b1e22;
   --surface: #1f2226;
   --ink: #f2f1ef;
   --ink-soft: #a9acb1;
   --grey: #7d8086;
   --grey-light: #2a2d31;
   --accent: #4d8a8d;
-  --accent-soft: rgba(77, 138, 141, 0.2);
   --warn: #e08a5f;
-  --silver: var(--grey);
-  --silver-dark: var(--ink-soft);
-  --danger: var(--warn);
-  --ok: var(--accent);
-  --accent-green: var(--accent);
-  --glass-bg: rgba(31, 34, 38, 0.55);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glow-accent: rgba(77, 138, 141, 0.25);
-  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --glass-nav-bg: rgba(31, 34, 38, 0.88);
+  --glass-card-bg: rgba(31, 34, 38, 0.92);
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
 }

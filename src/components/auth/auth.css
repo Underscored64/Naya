@@ -1,6 +1,7 @@
-/* Auth pages (login / signup). Centered glass card. Tokens from
+/* Auth pages (login / signup). Centered card. Tokens from
    styles/tokens.css; the green accent (#3c6e71) is the single accent used for
-   the primary action and the brand mark. docs/DESIGN.md §1, §2, §7. */
+   the primary submit button and the brand mark — nothing else. docs/DESIGN.md
+   §1, §2, §7, task 08b. */
 
 .auth {
   min-height: 100dvh;
@@ -25,14 +26,15 @@
   align-self: center;
 }
 
+/* The brand mark is ink (not green) — green stays on buttons + active nav only. */
 .auth__mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
-  background: var(--accent-green);
+  border-radius: var(--radius);
+  background: var(--ink);
   color: #fff;
 }
 
@@ -68,24 +70,25 @@
   min-height: 48px;
   padding: 0 var(--space-4);
   border: 1px solid var(--grey-light);
-  border-radius: var(--radius-row);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
+/* Focus ring is neutral grey — green stays on buttons only. */
 .auth-input:focus {
   outline: none;
-  border-color: var(--accent-green);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--grey);
+  box-shadow: 0 0 0 3px var(--grey-light);
 }
 
-/* Primary action: the green accent, used with parcimonie. */
+/* Primary action: the single green accent, white text. */
 .auth-submit {
   margin-top: var(--space-2);
-  background: var(--accent-green);
-  border-color: var(--accent-green);
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
   font-weight: 600;
 }
@@ -95,13 +98,13 @@
   cursor: not-allowed;
 }
 
-/* Inline error / notice. */
+/* Inline error / notice — neutral surface, not green. */
 .auth-msg {
   font-size: 0.9rem;
   line-height: 1.35;
   padding: var(--space-3);
-  border-radius: var(--radius-row);
-  background: var(--accent-soft);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
   color: var(--ink);
 }
 
@@ -117,9 +120,11 @@
   color: var(--ink-soft);
 }
 
+/* Link to the other auth page — grey, not green (green = buttons only). */
 .auth-alt a {
-  color: var(--accent-green);
+  color: var(--ink);
   font-weight: 600;
+  text-decoration: underline;
 }
 
 .auth-back {

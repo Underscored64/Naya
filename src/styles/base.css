@@ -19,11 +19,8 @@ html {
 
 body {
   margin: 0;
-  /* Gradient background so the liquid glass is visible (docs/DESIGN.md §2). */
-  background:
-    radial-gradient(120% 80% at 80% -10%, var(--accent-soft), transparent 55%),
-    linear-gradient(160deg, var(--bg) 0%, var(--bg-2) 100%);
-  background-attachment: fixed;
+  /* Pure white background — no grey gradient (docs/DESIGN.md §1, task 08b). */
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
   line-height: 1.5;
@@ -63,9 +60,9 @@ a {
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--silver);
+  border: 1px solid var(--grey-light);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-float);
+  box-shadow: var(--shadow-soft);
   padding: var(--space-5);
 }
 
@@ -74,8 +71,8 @@ a {
   align-items: center;
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1px solid var(--silver);
-  border-radius: 999px;
+  border: 1px solid var(--grey-light);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -86,77 +83,72 @@ a {
   gap: var(--space-2);
   min-height: 44px;
   padding: 0 var(--space-5);
-  border: 1px solid var(--silver);
-  border-radius: 999px;
+  border: 1px solid var(--grey-light);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
+/* Primary action = the single green accent, white text. Green lives here only. */
 .btn-primary {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 
-/* ---- Liquid glass — docs/DESIGN.md §2 ---- */
+/* ---- Liquid glass — docs/DESIGN.md §2, task 08b: two levels, moderate ---- */
 
-/* Floating navbar / sticky headers. */
+/* .glass-nav: the sidebar / mobile bar. Edge-to-edge, no margin, no floating
+   shadow — just a 1px hairline where it meets the content. */
 .glass-nav {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-float), 0 2px 6px rgba(0, 0, 0, 0.04);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  background: var(--glass-nav-bg);
+  -webkit-backdrop-filter: blur(var(--glass-nav-blur));
+  backdrop-filter: blur(var(--glass-nav-blur));
+  border-radius: 0;
+  box-shadow: none;
+  border: none;
 }
 
-/* Important card: month balance, key notification, modal. */
+/* .glass-card: the month summary card. Soft, readable — no glowing border. */
 .glass-card {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-card);
+  background: var(--glass-card-bg);
+  border: 1px solid var(--grey-light);
+  border-radius: var(--radius);
   padding: var(--space-5);
-  box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-soft);
+  -webkit-backdrop-filter: blur(var(--glass-card-blur));
+  backdrop-filter: blur(var(--glass-card-blur));
 }
 
-/* Discreet list row: need, debt, secondary notification. 3-col grid. */
+/* Discreet list row: need, debt, today's list items. */
 .glass-row {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  background: rgba(255, 255, 255, 0.35);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-row);
-  -webkit-backdrop-filter: var(--glass-blur-soft);
-  backdrop-filter: var(--glass-blur-soft);
+  background: var(--surface-soft);
+  border: 1px solid var(--grey-light);
+  border-radius: var(--radius);
 }
 
-/* ---- Premium icon pill — docs/DESIGN.md §4 ---- */
+/* ---- Icon pill — docs/DESIGN.md §4. Inactive = grey; active = the single
+   green accent (used ONLY on the active nav item). ---- */
 .icon-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--grey-light);
   color: var(--grey);
   transition: background 200ms ease, color 200ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Active / selected state. */
+/* Active / selected state — the only non-button use of green. */
 .icon-pill--active {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-/* Positive state ("ça va"). */
-.icon-pill--positive {
-  background: var(--accent-soft);
-  color: var(--accent-green);
+  background: var(--accent);
+  color: #fff;
 }
 
 /* ---- Motion — docs/DESIGN.md §5 ---- */

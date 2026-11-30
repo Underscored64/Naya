@@ -47,7 +47,7 @@ export default function SaleForm() {
   };
 
   return (
-    <section className="glass-card app-entry" aria-label="Nouvelle vente">
+    <section className="surface-card app-entry" aria-label="Nouvelle vente">
       <h2 className="app-entry__title">Nouvelle vente</h2>
 
       <label className="app-field">
