@@ -3,7 +3,7 @@
      White-dominant, grey secondary, green (#3c6e71) used ONLY on primary
      buttons and the active nav icon. No pink/peach, no green noise. */
   --bg: #ffffff; /* pure white main background */
-  --surface-soft: #f5f5f6; /* light separation zones behind cards */
+  --surface-soft: #ffffff; /* pure white — no grey behind cards (task 08c) */
   --surface: #ffffff;
   --ink: #1c1c1e;
   --ink-soft: #6b6b70; /* secondary text */

@@ -61,9 +61,9 @@ export default function Dettes() {
           Aucun client pour l'instant. Ajoutez-en un pour suivre ses dettes.
         </p>
       ) : (
-        <ul className="app-debts__list">
+        <ul className="list-card app-debts__list">
           {debts.map(({ client, debt }) => (
-            <li key={client.id} className="glass-card app-debt">
+            <li key={client.id} className="list-row app-debt">
               <div className="app-debt__who">
                 <span className="app-debt__name">{client.name}</span>
                 {client.phone && (

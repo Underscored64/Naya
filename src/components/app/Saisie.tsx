@@ -35,9 +35,9 @@ export default function Saisie() {
         ) : !salesLoading && todaySales.length === 0 ? (
           <p className="app-today__empty">Aucune vente enregistrée aujourd'hui.</p>
         ) : (
-          <ul className="app-today__list">
+          <ul className="list-card app-today__list">
             {todaySales.map((s) => (
-              <li key={s.id} className="glass-row app-today__row">
+              <li key={s.id} className="list-row app-today__row">
                 <span className="app-today__label">
                   Vente · {METHOD_LABEL.get(s.paymentMethod)}
                   {s.amountPaid < s.amountTotal ? " (partielle)" : ""}
@@ -56,9 +56,9 @@ export default function Saisie() {
         ) : !expLoading && todayExpenses.length === 0 ? (
           <p className="app-today__empty">Aucune dépense enregistrée aujourd'hui.</p>
         ) : (
-          <ul className="app-today__list">
+          <ul className="list-card app-today__list">
             {todayExpenses.map((e) => (
-              <li key={e.id} className="glass-row app-today__row">
+              <li key={e.id} className="list-row app-today__row">
                 <span className="app-today__label">
                   {CATEGORY_LABEL.get(e.category)} · {METHOD_LABEL.get(e.paymentMethod)}
                 </span>

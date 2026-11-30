@@ -28,7 +28,7 @@ function isToday(iso: string | undefined | null): boolean {
 }
 
 // The home screen, built from real data. Order matters (docs/DESIGN.md §6, §7):
-// 1) 1–3 concrete notifications, 2) the month summary card, 3) glass-row lists.
+// 1) 1–3 concrete notifications, 2) the month summary card, 3) grouped lists.
 // A brand-new account shows a warm invite instead of an empty, scary screen.
 export default function Accueil() {
   const { rows, loading } = useHome();
@@ -81,7 +81,7 @@ export default function Accueil() {
   );
 }
 
-// A glass-row list of today's sales and expenses (the "liste" of §7).
+// A grouped list of today's sales and expenses (the "liste" of §7).
 function ActivityRows({
   rows,
   loading,
@@ -107,36 +107,43 @@ function ActivityRows({
 
   return (
     <section className="app-today" aria-label="Activité du jour">
-      {sales.length > 0 && <h2 className="app-today__title">Ventes du jour</h2>}
-      {sales.map((s) => (
-        <div key={s.id} className="glass-row app-today__row">
-          <span className="icon-pill">
-            <Wallet size={18} aria-hidden />
-          </span>
-          <span className="app-today__label">
-            Vente · {METHOD_LABEL.get(s.paymentMethod)}
-            {s.amountPaid < s.amountTotal ? " (partielle)" : ""}
-          </span>
-          <span className="app-today__amount">{formatF(s.amountPaid)}</span>
-        </div>
-      ))}
+      {sales.length > 0 && (
+        <ul className="list-card app-today__list">
+          <li className="app-today__title">Ventes du jour</li>
+          {sales.map((s) => (
+            <div key={s.id} className="list-row app-today__row">
+              <span className="icon-pill">
+                <Wallet size={18} aria-hidden />
+              </span>
+              <span className="app-today__label">
+                Vente · {METHOD_LABEL.get(s.paymentMethod)}
+                {s.amountPaid < s.amountTotal ? " (partielle)" : ""}
+              </span>
+              <span className="app-today__amount">{formatF(s.amountPaid)}</span>
+            </div>
+          ))}
+        </ul>
+      )}
 
       {expenses.length > 0 && (
-        <h2 className="app-today__title" style={{ marginTop: "var(--space-3)" }}>
-          Dépenses du jour
-        </h2>
+        <ul
+          className="list-card app-today__list"
+          style={{ marginTop: "var(--space-3)" }}
+        >
+          <li className="app-today__title">Dépenses du jour</li>
+          {expenses.map((e) => (
+            <div key={e.id} className="list-row app-today__row">
+              <span className="icon-pill">
+                <TrendingUp size={18} aria-hidden />
+              </span>
+              <span className="app-today__label">
+                {CATEGORY_LABEL.get(e.category)} · {METHOD_LABEL.get(e.paymentMethod)}
+              </span>
+              <span className="app-today__amount">{formatF(e.amount)}</span>
+            </div>
+          ))}
+        </ul>
       )}
-      {expenses.map((e) => (
-        <div key={e.id} className="glass-row app-today__row">
-          <span className="icon-pill">
-            <TrendingUp size={18} aria-hidden />
-          </span>
-          <span className="app-today__label">
-            {CATEGORY_LABEL.get(e.category)} · {METHOD_LABEL.get(e.paymentMethod)}
-          </span>
-          <span className="app-today__amount">{formatF(e.amount)}</span>
-        </div>
-      ))}
     </section>
   );
 }

@@ -119,16 +119,64 @@ a {
   backdrop-filter: blur(var(--glass-card-blur));
 }
 
-/* Discreet list row: need, debt, today's list items. */
-.glass-row {
+/* Grouped list, macOS Settings style (task 08d): ONE container in --surface /
+   --radius, rows separated by a 1px --grey-light hairline — no per-row card,
+   no individual shadow. The last row carries no divider below. */
+.list-card {
+  background: var(--surface);
+  border: 1px solid var(--grey-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.list-row {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  background: var(--surface-soft);
-  border: 1px solid var(--grey-light);
-  border-radius: var(--radius);
+  background: transparent;
+}
+
+/* Hairline between rows; the last row strips its top border. */
+.list-row + .list-row {
+  border-top: 1px solid var(--grey-light);
+}
+.list-row:last-child {
+  border-top: none;
+}
+
+/* When a title row leads the list, divider the first row after it. */
+.list-card > :not(.list-row) + .list-row {
+  border-top: 1px solid var(--grey-light);
+}
+
+/* Back button as a floating pill (task 08d): white ~85% + blur(12px),
+   fully rounded, soft shadow — used on titled sub-pages (e.g. client detail). */
+.back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  border: none;
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 8px rgba(28, 28, 30, 0.12);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.back-pill:hover {
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  transform: translateX(-2px);
 }
 
 /* ---- Icon pill — docs/DESIGN.md §4. Inactive = grey; active = the single

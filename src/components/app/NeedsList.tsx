@@ -40,11 +40,11 @@ export default function NeedsList() {
     <section className="card app-needs" aria-label="Besoins du mois">
       <h2 className="app-needs__title">Besoins du mois</h2>
 
-      <ul className="app-needs__list">
+      <ul className="list-card app-needs__list">
         {sorted.map((need, i) => (
           <li
             key={need.id}
-            className="glass-row app-need enter"
+            className="list-row app-need enter"
             style={{ "--enter-delay": `${i * 30}ms` } as React.CSSProperties}
           >
             <span className="app-need__label">{need.label ?? "Dépense"}</span>
