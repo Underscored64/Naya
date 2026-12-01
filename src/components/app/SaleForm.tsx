@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, UserPlus } from "lucide-react";
+import { Plus, UserPlus, TrendingUp } from "lucide-react";
 import { useClients, useCreateSale, type NewSaleInput } from "../../data/queries";
 import type { PaymentMethod } from "../../data/types";
 import { PAYMENT_METHODS } from "./paymentLabels";
@@ -48,7 +48,15 @@ export default function SaleForm() {
 
   return (
     <section className="surface-card app-entry" aria-label="Nouvelle vente">
-      <h2 className="app-entry__title">Nouvelle vente</h2>
+      <header className="app-entry__head">
+        <span className="icon-pill app-entry__icon" aria-hidden>
+          <TrendingUp size={20} aria-hidden />
+        </span>
+        <div className="app-entry__titlewrap">
+          <h2 className="app-entry__title">Nouvelle vente</h2>
+        </div>
+        {valid && <span className="app-entry__note app-entry__note--ready">Prêt à enregistrer</span>}
+      </header>
 
       <label className="app-field">
         <span className="app-field__label">Montant total</span>
@@ -87,7 +95,7 @@ export default function SaleForm() {
         <label className="app-field">
           <span className="app-field__label">Paiement</span>
           <select
-            className="app-input"
+            className="app-input app-input--select"
             value={method}
             onChange={(e) => setMethod(e.target.value as PaymentMethod)}
           >
@@ -102,7 +110,7 @@ export default function SaleForm() {
         <label className="app-field">
           <span className="app-field__label">Client (facultatif)</span>
           <select
-            className="app-input"
+            className="app-input app-input--select"
             value={clientId}
             onChange={(e) => setClientId(e.target.value)}
             disabled={isLoading && clients === undefined}
@@ -141,7 +149,7 @@ export default function SaleForm() {
         disabled={!valid || createSale.isPending}
         onClick={submit}
       >
-        <Plus size={18} aria-hidden /> Enregistrer la vente
+        {createSale.isPending ? "Enregistrement…" : <><Plus size={18} aria-hidden /> Enregistrer la vente</>}
       </button>
 
       <NewClientModal

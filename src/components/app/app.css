@@ -821,8 +821,8 @@
   background: color-mix(in srgb, var(--warn) 12%, transparent);
 }
 
-/* ---- Saisie: entry forms + today's lists (task 06) ---- */
-/* A form is a solid, fully readable surface — NOT a glass element. */
+/* ---- Saisie: entry forms + today's lists (task 06 / 09.4) ---- */
+/* A form is a solid, fully readable surface — NOT a glass element (docs/DESIGN.md §2). */
 .surface-card {
   background: var(--surface);
   border: 1px solid var(--grey-light);
@@ -830,17 +830,78 @@
   box-shadow: var(--shadow-soft);
 }
 
+/* The Saisie screen keeps a comfortable reading width on desktop (the shared
+   content column can reach 960px; that is too wide for a couple of short forms
+   and two small lists). Saisie-only — other screens keep the full column. */
+.app-saisie {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* The two entry forms live in their own column, separated from the day's lists. */
+.app-saisie__forms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* A short, welcoming intro for the screen: a title and one plain sentence, so a
+   newcomer understands this is where entries go. No dashboard to interpret. */
+.app-saisie__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-saisie__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.app-saisie__subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
 .app-entry {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   padding: var(--space-5);
+}
+
+/* The form header: a neutral icon pill + a title, with the validity note pinned
+   right. The two forms are told apart by the *direction* of their icon (money
+   in vs money out), not by a second colour — green stays on buttons only. */
+.app-entry__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.app-entry__icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+}
+
+.app-entry__titlewrap {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .app-entry__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
@@ -851,12 +912,64 @@
 
 .app-entry__row .app-field {
   flex: 1;
+  min-width: 0;
 }
 
+/* The "the client will still owe N" hint — a small, friendly status line. */
 .app-entry__hint {
   margin: 0;
   font-size: 0.82rem;
   color: var(--ink-soft);
+}
+
+/* A quiet "ready" note pinned to the form header. */
+.app-entry__note {
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+/* Shown only once a form is valid: a small confirmation the form is ready, in
+   green — green still lives on a non-primary surface (a status word, not a
+   second button), so the accent stays calm. */
+.app-entry__note--ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---- Saisie: fields, scoped under .app-entry so Dettes / modals keep their
+   global .app-field / .app-input. Tactile (48px) targets and an accent focus
+   ring, both without changing the global control (task 09.4). ---- */
+.app-entry .app-field {
+  gap: var(--space-2);
+}
+
+.app-entry .app-field__label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.app-entry .app-input {
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  background: var(--surface);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.app-entry .app-input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* A select inside a form gets a matching chevron (reuses select.app-input's
+   chevron; the class only documents intent and keeps padding consistent). */
+.app-entry .app-input--select {
+  padding-right: calc(var(--space-3) * 3);
 }
 
 .app-entry__submit {
@@ -864,6 +977,15 @@
   justify-content: center;
   display: inline-flex;
   gap: var(--space-2);
+  min-height: 48px;
+  font-weight: 600;
+  transition: background 160ms ease, opacity 160ms ease;
+}
+
+/* While saving: keep the green, drop the opacity so the touch reads as busy
+   without changing the layout. */
+.app-entry__submit:disabled {
+  opacity: 0.5;
 }
 
 /* "Nouveau client" link under the client select: green text, no box or
@@ -950,6 +1072,20 @@ select.app-input {
   font-size: 0.95rem;
   font-family: var(--font-display);
   color: var(--ink);
+}
+
+/* Section header for the day's lists: a small neutral directional pill + a
+   plain label, mirroring the form headers so the eye reads "money in / out". */
+.app-today__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.app-today__icon {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
 }
 
 .app-today__list {

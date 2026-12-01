@@ -1,3 +1,4 @@
+import { TrendingDown, TrendingUp } from "lucide-react";
 import { useSales, useExpenses } from "../../data/queries";
 import { today } from "../../lib/dates";
 import { formatF } from "../../lib/format";
@@ -24,12 +25,26 @@ export default function Saisie() {
   const todayExpenses = (expenses ?? []).filter((e) => isToday(e.createdAt));
 
   return (
-    <section className="app-screen" aria-label="Saisie">
-      <SaleForm />
-      <ExpenseForm />
+    <section className="app-screen app-saisie" aria-label="Saisie">
+      <header className="app-saisie__intro">
+        <h1 className="app-saisie__title">Enregistrer</h1>
+        <p className="app-saisie__subtitle">
+          Une vente, une dépense. Le reste se calcule tout seul.
+        </p>
+      </header>
 
-      <div className="app-today">
-        <h2 className="app-today__title">Ventes du jour</h2>
+      <div className="app-saisie__forms">
+        <SaleForm />
+        <ExpenseForm />
+      </div>
+
+      <section className="app-today" aria-label="Ventes du jour">
+        <header className="app-today__head">
+          <span className="icon-pill app-today__icon" aria-hidden>
+            <TrendingUp size={18} aria-hidden />
+          </span>
+          <h2 className="app-today__title">Ventes du jour</h2>
+        </header>
         {salesError ? (
           <p className="app-today__empty">Impossible de charger les ventes.</p>
         ) : !salesLoading && todaySales.length === 0 ? (
@@ -39,18 +54,23 @@ export default function Saisie() {
             {todaySales.map((s) => (
               <li key={s.id} className="list-row app-today__row">
                 <span className="app-today__label">
-                  Vente · {METHOD_LABEL.get(s.paymentMethod)}
-                  {s.amountPaid < s.amountTotal ? " (partielle)" : ""}
+                  {METHOD_LABEL.get(s.paymentMethod)}
+                  {s.amountPaid < s.amountTotal ? " · partielle" : ""}
                 </span>
                 <span className="app-today__amount">{formatF(s.amountPaid)}</span>
               </li>
             ))}
           </ul>
         )}
-      </div>
+      </section>
 
-      <div className="app-today">
-        <h2 className="app-today__title">Dépenses du jour</h2>
+      <section className="app-today" aria-label="Dépenses du jour">
+        <header className="app-today__head">
+          <span className="icon-pill app-today__icon" aria-hidden>
+            <TrendingDown size={18} aria-hidden />
+          </span>
+          <h2 className="app-today__title">Dépenses du jour</h2>
+        </header>
         {expError ? (
           <p className="app-today__empty">Impossible de charger les dépenses.</p>
         ) : !expLoading && todayExpenses.length === 0 ? (
@@ -67,7 +87,7 @@ export default function Saisie() {
             ))}
           </ul>
         )}
-      </div>
+      </section>
     </section>
   );
 }

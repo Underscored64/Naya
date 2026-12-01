@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, TrendingDown } from "lucide-react";
 import { useCreateExpense, type NewExpenseInput } from "../../data/queries";
 import type { PaymentMethod, ExpenseCategory } from "../../data/types";
 import { PAYMENT_METHODS, EXPENSE_CATEGORIES } from "./paymentLabels";
@@ -36,7 +36,15 @@ export default function ExpenseForm() {
 
   return (
     <section className="surface-card app-entry" aria-label="Nouvelle dépense">
-      <h2 className="app-entry__title">Nouvelle dépense</h2>
+      <header className="app-entry__head">
+        <span className="icon-pill app-entry__icon" aria-hidden>
+          <TrendingDown size={20} aria-hidden />
+        </span>
+        <div className="app-entry__titlewrap">
+          <h2 className="app-entry__title">Nouvelle dépense</h2>
+        </div>
+        {valid && <span className="app-entry__note app-entry__note--ready">Prêt à enregistrer</span>}
+      </header>
 
       <label className="app-field">
         <span className="app-field__label">Montant</span>
@@ -56,7 +64,7 @@ export default function ExpenseForm() {
         <label className="app-field">
           <span className="app-field__label">Catégorie</span>
           <select
-            className="app-input"
+            className="app-input app-input--select"
             value={category}
             onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
           >
