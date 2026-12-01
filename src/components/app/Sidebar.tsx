@@ -30,7 +30,12 @@ export default function Sidebar({ onOpenSettings }: { onOpenSettings: () => void
   const reduce = useReducedMotion();
 
   return (
-    <aside className="app-sidebar glass-nav" aria-label="Navigation">
+    // NOTE: no `glass-nav` class here. The mobile TabBar owns `.glass-nav`, which
+    // toggles `display` across the 768px breakpoint. Sharing the class made both
+    // navs inherit each other's display rules (sidebar showed on mobile, hid on
+    // desktop). The sidebar's glass surface lives entirely in `.app-sidebar`
+    // (app.css:15-32), so it needs no shared class.
+    <aside className="app-sidebar" aria-label="Navigation">
       <div className="app-sidebar__brand">
         <span className="app-sidebar__mark">N</span>
         <span className="app-sidebar__wordmark">Naya</span>
