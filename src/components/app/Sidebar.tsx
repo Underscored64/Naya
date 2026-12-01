@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Home, PenLine, Users, TrendingUp, Settings } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 
 // The primary screens. `to` is undefined for the "Paramètres" item, which opens a
 // sheet instead of navigating (handled by the shell). Icons live in .icon-pills,
@@ -19,11 +20,17 @@ export const NAV_ITEMS: NavItem[] = [
 
 // The desktop left sidebar (>= 768px). Brand on top, the primary nav in the
 // middle, Paramètres pinned at the bottom as a button that opens the sheet.
+//
+// Liquid Glass, asserted but mastered (docs/DESIGN.md §2): edge-to-edge white
+// glass, a 1px hairline separating it from the content. Green stays reserved for
+// the *active icon pill* only — the active row reads through a neutral sliding
+// indicator, not a green fill (task 09.3).
 export default function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
   const { pathname } = useLocation();
+  const reduce = useReducedMotion();
 
   return (
-    <aside className="app-sidebar" aria-label="Navigation">
+    <aside className="app-sidebar glass-nav" aria-label="Navigation">
       <div className="app-sidebar__brand">
         <span className="app-sidebar__mark">N</span>
         <span className="app-sidebar__wordmark">Naya</span>
@@ -39,7 +46,22 @@ export default function Sidebar({ onOpenSettings }: { onOpenSettings: () => void
               className={`app-navitem ${active ? "is-active" : ""}`}
               aria-current={active ? "page" : undefined}
             >
-              <span className={`icon-pill ${active ? "icon-pill--active" : ""}`}>
+              {active && (
+                <motion.span
+                  className="app-navitem__indicator"
+                  layoutId="sidebar-nav-indicator"
+                  aria-hidden
+                  transition={
+                    reduce
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 420, damping: 34 }
+                  }
+                />
+              )}
+              <span
+                className={`icon-pill ${active ? "icon-pill--active" : ""}`}
+                aria-hidden
+              >
                 <item.icon size={20} aria-hidden />
               </span>
               <span className="app-navitem__label">{item.label}</span>

@@ -1,149 +1,131 @@
-import { AlertTriangle, Info, CheckCircle, Sparkles, Wallet, TrendingUp } from "lucide-react";
+import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "motion/react";
+import { Sparkles, PenLine, Users, TrendingUp } from "lucide-react";
 import { useHome } from "./useHome";
-import { useSales, useExpenses } from "../../data/queries";
-import { homeNotifications, currentBalance, balanceSeries, isEmpty } from "./home";
 import { today } from "../../lib/dates";
-import { formatF } from "../../lib/format";
-import { EXPENSE_CATEGORIES, PAYMENT_METHODS } from "./paymentLabels";
+import {
+  isEmpty,
+  homeNotifications,
+  currentBalance,
+  outstandingDebts,
+  balanceSeries,
+} from "./home";
 import MonthSummary from "./MonthSummary";
-import type { HomeNotification, NotificationTone } from "../../ai/fallback";
 
-// Icon + pill modifier per notification tone (docs/DESIGN.md §7).
-const TONE_ICON: Record<NotificationTone, typeof AlertTriangle> = {
-  warn: AlertTriangle,
-  info: Info,
-  good: CheckCircle,
-};
-const TONE_CLASS: Record<NotificationTone, string> = {
-  warn: "icon-pill--warn",
-  info: "icon-pill--info",
-  good: "icon-pill--positive",
-};
-
-const METHOD_LABEL = new Map(PAYMENT_METHODS.map((m) => [m.id, m.label]));
-const CATEGORY_LABEL = new Map(EXPENSE_CATEGORIES.map((c) => [c.id, c.label]));
-
-function isToday(iso: string | undefined | null): boolean {
-  return iso?.slice(0, 10) === today();
-}
-
-// The home screen, built from real data. Order matters (docs/DESIGN.md §6, §7):
-// 1) 1–3 concrete notifications, 2) the month summary card, 3) grouped lists.
-// A brand-new account shows a warm invite instead of an empty, scary screen.
+// The home. Notifications first, then the month summary, then quick access
+// (docs/DESIGN.md §7, task 09.3). Everything the user sees here is derived from
+// the real account via `home.ts`; the screen invents no number and writes
+// nothing to Supabase.
 export default function Accueil() {
-  const { rows, loading } = useHome();
-  const t = today();
-
-  if (!loading && isEmpty(rows)) {
-    return (
-      <section className="app-screen" aria-label="Accueil">
-        <div className="glass-card app-welcome">
-          <span className="icon-pill app-welcome__icon">
-            <Sparkles size={20} aria-hidden />
-          </span>
-          <h2 className="app-welcome__title">Bienvenue sur Naya</h2>
-          <p className="app-welcome__text">
-            Ajoutez votre première vente ou un besoin du mois dans l'onglet Saisie.
-            Naya vous dira ensuite, chaque jour, si vous avez assez pour vous en sortir.
-          </p>
-        </div>
-      </section>
-    );
-  }
-
+  const reduce = useReducedMotion();
+  const { rows } = useHome();
   const notifications = homeNotifications(rows);
   const balance = currentBalance(rows);
-  const series = balanceSeries(rows, t);
+  const series = balanceSeries(rows, today());
+  const empty = isEmpty(rows);
+  const debts = outstandingDebts(rows);
+
+  // A quick greeting, from the hour — a personal touch, not invented data.
+  const greeting = new Date().getHours() < 18 ? "Bonjour" : "Bonsoir";
+
+  // Tertiary: a few quick links to existing screens, each with a real, computed
+  // hint. The debt count comes from the engine; the others are plain navigation.
+  const quick: { to: string; icon: typeof PenLine; label: string; hint: string }[] = [
+    { to: "/app/saisie", icon: PenLine, label: "Saisie", hint: "Ventes & dépenses du jour" },
+    {
+      to: "/app/dettes",
+      icon: Users,
+      label: "Dettes",
+      hint: debts.length > 0 ? `${debts.length} client${debts.length > 1 ? "s" : ""} à suivre` : "Aucun client ne vous doit",
+    },
+    { to: "/app/prevision", icon: TrendingUp, label: "Prévision", hint: "Bientôt disponible" },
+  ];
 
   return (
-    <section className="app-screen" aria-label="Accueil du jour">
-      {/* 1. Notifications first — the user reads her situation, not a chart. */}
-      <div className="app-notifications">
-        {notifications.map((n: HomeNotification) => {
-          const Icon = TONE_ICON[n.tone];
-          return (
-            <div key={n.id} className="glass-card app-notification">
-              <span className={`icon-pill ${TONE_CLASS[n.tone]}`}>
-                <Icon size={20} aria-hidden />
-              </span>
-              <p className="app-notification__text">{n.text}</p>
-            </div>
-          );
-        })}
-      </div>
+    <div className="app-home">
+      <header className="app-home__head">
+        <h1 className="app-home__greeting">{greeting}</h1>
+        <p className="app-home__intro">
+          Voici l'essentiel de votre activité ce mois-ci.
+        </p>
+      </header>
 
-      {/* 2. Month summary card — one number and a fine curve, it summarizes. */}
-      <MonthSummary balance={balance} series={series} />
-
-      {/* 3. The day's activity as glass rows. */}
-      <ActivityRows rows={rows} loading={loading} />
-    </section>
-  );
-}
-
-// A grouped list of today's sales and expenses (the "liste" of §7).
-function ActivityRows({
-  rows,
-  loading,
-}: {
-  rows: ReturnType<typeof useHome>["rows"];
-  loading: boolean;
-}) {
-  const { data: allSales } = useSales();
-  const { data: allExpenses } = useExpenses();
-  const sales = (allSales ?? rows.sales).filter((s) => isToday(s.createdAt));
-  const expenses = (allExpenses ?? rows.expenses).filter((e) => isToday(e.createdAt));
-
-  if (loading) {
-    return <p className="app-today__empty">Chargement du jour…</p>;
-  }
-  if (sales.length === 0 && expenses.length === 0) {
-    return (
-      <p className="app-today__empty">
-        Aucune vente ni dépense enregistrée aujourd'hui.
-      </p>
-    );
-  }
-
-  return (
-    <section className="app-today" aria-label="Activité du jour">
-      {sales.length > 0 && (
-        <ul className="list-card app-today__list">
-          <li className="app-today__title">Ventes du jour</li>
-          {sales.map((s) => (
-            <div key={s.id} className="list-row app-today__row">
-              <span className="icon-pill">
-                <Wallet size={18} aria-hidden />
-              </span>
-              <span className="app-today__label">
-                Vente · {METHOD_LABEL.get(s.paymentMethod)}
-                {s.amountPaid < s.amountTotal ? " (partielle)" : ""}
-              </span>
-              <span className="app-today__amount">{formatF(s.amountPaid)}</span>
-            </div>
-          ))}
-        </ul>
-      )}
-
-      {expenses.length > 0 && (
-        <ul
-          className="list-card app-today__list"
-          style={{ marginTop: "var(--space-3)" }}
+      {empty ? (
+        <section
+          className="glass-card app-welcome enter"
+          style={{ "--enter-delay": "40ms" } as React.CSSProperties}
+          aria-label="Bienvenue"
         >
-          <li className="app-today__title">Dépenses du jour</li>
-          {expenses.map((e) => (
-            <div key={e.id} className="list-row app-today__row">
-              <span className="icon-pill">
-                <TrendingUp size={18} aria-hidden />
+          <span className="icon-pill app-welcome__icon" aria-hidden>
+            <Sparkles size={22} aria-hidden />
+          </span>
+          <h2 className="app-welcome__title">Bienvenue dans Naya</h2>
+          <p className="app-welcome__text">
+            Enregistrez votre première vente dans l'onglet Saisie. Dès que des
+            données arrivent, Naya vous résume votre mois et vous alerte
+            lorsqu'un besoin ne peut être couvert.
+          </p>
+        </section>
+      ) : (
+        <>
+          {/* Priority 1 — the assistant. Its contextual messages get the attention. */}
+          <section className="app-assistant glass-card" aria-label="Assistant Naya">
+            <div className="app-assistant__head">
+              <span className="icon-pill app-assistant__badge" aria-hidden>
+                <Sparkles size={18} aria-hidden />
               </span>
-              <span className="app-today__label">
-                {CATEGORY_LABEL.get(e.category)} · {METHOD_LABEL.get(e.paymentMethod)}
-              </span>
-              <span className="app-today__amount">{formatF(e.amount)}</span>
+              <span className="app-assistant__title">Votre assistant</span>
             </div>
-          ))}
-        </ul>
+            <ul className="app-assistant__list">
+              {notifications.map((n, i) => (
+                <motion.li
+                  key={n.id}
+                  className={`app-assistant__msg app-assistant__msg--${n.tone}`}
+                  style={
+                    { "--enter-delay": `${120 + i * 70}ms` } as React.CSSProperties
+                  }
+                  initial={reduce ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    delay: reduce ? 0 : 0.12 + i * 0.07,
+                    duration: 0.3,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <span
+                    className={`icon-pill app-notification__icon icon-pill--${n.tone}`}
+                    aria-hidden
+                  >
+                    <Sparkles size={18} aria-hidden />
+                  </span>
+                  <p className="app-notification__text">{n.text}</p>
+                </motion.li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Priority 2 — the month summary, one number and a fine curve. */}
+          <MonthSummary balance={balance} series={series} />
+
+          {/* Priority 3 — quick access to the rest, kept quiet and secondary. */}
+          <section className="app-quick" aria-label="Accès rapide">
+            <h2 className="app-quick__title">Accès rapide</h2>
+            <div className="app-quick__grid">
+              {quick.map((q) => (
+                <Link key={q.to} to={q.to} className="app-quick__tile">
+                  <span className="icon-pill" aria-hidden>
+                    <q.icon size={18} aria-hidden />
+                  </span>
+                  <span className="app-quick__meta">
+                    <span className="app-quick__label">{q.label}</span>
+                    <span className="app-quick__hint">{q.hint}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </>
       )}
-    </section>
+    </div>
   );
 }

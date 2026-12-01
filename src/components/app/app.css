@@ -84,12 +84,39 @@
   cursor: pointer;
   font: inherit;
   font-weight: 600;
+  position: relative;
+  transition: color 160ms ease;
 }
 
-/* Active nav item — the single allowed non-button use of green. */
-.app-navitem.is-active {
-  background: var(--accent);
-  color: #fff;
+/* A quiet hover for the inactive rows (desktop only; mobile has no hover). */
+@media (hover: hover) {
+  .app-navitem:hover:not(.is-active) {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--grey) 7%, transparent);
+  }
+}
+
+/* Active (task 09.3): green lives on the icon pill only; the row gets a quiet
+   neutral track via the animated indicator in Sidebar.tsx. No green fill. */
+.app-navitem.is-active .app-navitem__label {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Neutral, asserted-but-quiet active track (motion runs in JS, see Sidebar). */
+.app-navitem__indicator {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--grey) 9%, transparent);
+  z-index: 0;
+}
+
+/* Keep content above the sliding indicator. */
+.app-navitem.is-active > .icon-pill,
+.app-navitem.is-active > .app-navitem__label {
+  position: relative;
+  z-index: 1;
 }
 
 .app-navitem__label {
@@ -165,17 +192,21 @@
   }
 }
 
-/* Mobile bar — edge-to-edge .glass-nav, no margin/shadow. Hidden on desktop. */
+/* Mobile bar (task 09.3): a *floating* Liquid Glass bar — lifted off the edges,
+   rounded, soft-shadowed and safe-area aware, so it floats over content without
+   ever hiding it. Hidden on desktop. */
 .glass-nav {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   padding: var(--space-2) var(--space-3);
-  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--grey-light);
+  background: var(--glass-nav-bg);
+  border: 1px solid var(--grey-light);
+  border-radius: 22px;
+  box-shadow: var(--shadow-float);
   z-index: 50;
 }
 
@@ -222,24 +253,187 @@
   gap: var(--space-4);
 }
 
-/* ---- Accueil: notifications first (docs/DESIGN.md §7) ---- */
-.app-notifications {
+/* Screen crossfade wrapper (task 09.3). motion toggles opacity/translateY in JS;
+   this keeps the layout stable so the pass never shifts the page. */
+.app-screen-transition {
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
+  min-height: 100%;
+}
+
+/* ---- Accueil (task 09.3): assistant is the hero, then the month summary, then
+   quick access. Hierarchy is obvious through size and spacing, not green. ---- */
+.app-home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.app-home__head {
+  display: grid;
+  gap: 4px;
+}
+
+.app-home__greeting {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.app-home__intro {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+/* Priority 1 — the assistant. A soft, slightly-elevated glass surface holds the
+   contextual messages so they draw the eye before any number. */
+.app-assistant {
+  display: grid;
   gap: var(--space-3);
 }
 
-.app-notification {
+.app-assistant__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The assistant badge carries a whisper of green — an exception, documented here:
+   it identifies the intelligence layer, not an action. */
+.app-assistant__badge {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+}
+
+.app-assistant__title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+
+.app-assistant__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A single assistant message: a neutral pill + plain, friendly text. */
+.app-assistant__msg {
   display: grid;
   grid-template-columns: auto 1fr;
-  align-items: center;
+  align-items: start;
   gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--grey) 5%, var(--surface));
+}
+
+.app-assistant__msg--warn {
+  background: color-mix(in srgb, #c8783c 8%, var(--surface));
+}
+
+.app-assistant__msg--good {
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+
+.app-notification__icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+}
+
+/* Warn messages tint their pill amber, good messages the accent — the only two
+   tone exceptions to the grey icon pill. */
+.icon-pill--warn {
+  background: color-mix(in srgb, #c8783c 16%, var(--surface));
+  color: #b5652c;
+}
+
+.icon-pill--good {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  color: var(--accent);
 }
 
 .app-notification__text {
-  font-size: 1.02rem;
-  line-height: 1.4;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
   font-weight: 500;
+  color: var(--ink);
+}
+
+/* Priority 3 — quick access. Quiet neutral tiles, no green. */
+.app-quick {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.app-quick__title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+
+.app-quick__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+@media (min-width: 560px) {
+  .app-quick__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.app-quick__tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--grey-light);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  text-decoration: none;
+  transition: background 160ms ease, transform 200ms ease, border-color 160ms ease;
+}
+
+@media (hover: hover) {
+  .app-quick__tile:hover {
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--grey-light));
+    transform: translateY(-1px);
+  }
+}
+
+.app-quick__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-quick__label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.app-quick__hint {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Warm welcome for a brand-new, empty account. */
@@ -250,24 +444,23 @@
   justify-items: center;
 }
 
-/* The welcome illustration is a neutral grey pill — green stays on buttons and
-   the active nav only. */
+/* The welcome icon is a neutral grey pill — green stays on buttons and the
+   active nav only. */
 .app-welcome__icon {
   width: 48px;
   height: 48px;
-  border-radius: var(--radius);
-  background: var(--grey-light);
-  color: var(--grey);
 }
 
 .app-welcome__title {
+  margin: 0;
   font-size: 1.3rem;
   font-weight: 700;
 }
 
 .app-welcome__text {
+  margin: 0;
   color: var(--ink-soft);
-  max-width: 32ch;
+  max-width: 34ch;
 }
 
 /* ---- Month summary card: big balance + fine curve (docs/DESIGN.md §7) ---- */

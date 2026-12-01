@@ -1,11 +1,4 @@
-/* Font files go in public/fonts/ (OTF). See public/fonts/LISEZMOI.md */
-@font-face {
-  font-family: "TeX Gyre Heros";
-  src: url("/fonts/texgyreheros-bold.otf") format("opentype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+/* Typography: native system stack (DESIGN.md §3) — no hosted font, no @font-face. */
 
 *,
 *::before,
