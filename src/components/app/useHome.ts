@@ -1,4 +1,10 @@
-import { useSales, useExpenses, useRepayments, useClients } from "../../data/queries";
+import {
+  useSales,
+  useExpenses,
+  useRepayments,
+  useClients,
+  useInitialBalance,
+} from "../../data/queries";
 import type { HomeRows } from "./home";
 
 // The home's data, pulled from the real account via the existing Supabase read
@@ -9,13 +15,17 @@ export function useHome(): { rows: HomeRows; loading: boolean } {
   const { data: expenses, isLoading: b } = useExpenses();
   const { data: repayments, isLoading: c } = useRepayments();
   const { data: clients, isLoading: d } = useClients();
+  const { data: initialBalance, isLoading: e } = useInitialBalance();
 
   const rows: HomeRows = {
+    // 0 when the user has never set an opening balance — the engine treats that
+    // as "no opening balance", never a fabricated starting point (R01).
+    initialBalance: initialBalance.amount,
     sales: sales ?? [],
     expenses: expenses ?? [],
     repayments: repayments ?? [],
     clients: clients ?? [],
   };
 
-  return { rows, loading: a || b || c || d };
+  return { rows, loading: a || b || c || d || e };
 }

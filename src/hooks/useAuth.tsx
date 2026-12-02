@@ -11,12 +11,12 @@ import { supabase } from "../lib/supabase";
 
 // Reactive auth state for the whole app: the current user + session, refreshed on
 // every Supabase auth event (login, logout, token refresh). Components read this
-// via useAuth(); they never call getSession() themselves.
+// via useAuth(); they never touch the auth client themselves.
 interface AuthValue {
   user: User | null;
   session: Session | null;
-  // True until the first getSession() resolves, so guarded routes do not
-  // bounce a logged-in user to /login before the session loads.
+  // True until the session is restored, so guarded routes do not bounce a
+  // logged-in user to /login before the session loads.
   loading: boolean;
 }
 
@@ -28,19 +28,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Restore the session (if any) and keep it in sync with Supabase events.
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setUser(data.session?.user ?? null);
-      setLoading(false);
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
+    // onAuthStateChange is the single source of truth for the session. On
+    // subscription it emits INITIAL_SESSION with the restored session (or null),
+    // then SIGNED_IN / SIGNED_OUT / TOKEN_REFRESHED / USER_UPDATED as the account
+    // changes. Routing every write through this one subscription keeps state
+    // consistent:
+    //   - SIGNED_IN updates the user, SIGNED_OUT clears it, and session/user
+    //     changes are reflected immediately;
+    //   - no separate getSession() read can clobber a fresh event with a stale
+    //     mount-time snapshot (the race the previous version had);
+    //   - the subscription is the only thing torn down on unmount, so cleanup is
+    //     complete and a post-unmount setState can never happen.
+    let active = true;
+    const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
+      if (!active) return;
       setSession(next);
       setUser(next?.user ?? null);
+      // The first event always reports the restored (or empty) session, so once
+      // it has been processed the session state is known and guarded routes may
+      // render.
+      if (event === "INITIAL_SESSION") setLoading(false);
     });
 
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   const value = useMemo<AuthValue>(

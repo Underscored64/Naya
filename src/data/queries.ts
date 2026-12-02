@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../hooks/useAuth";
+import { today } from "../lib/dates";
 import type {
   Sale,
   Expense,
@@ -26,6 +27,7 @@ export const queries = {
   expenses: ["expenses"] as const,
   clients: ["clients"] as const,
   repayments: ["repayments"] as const,
+  initialBalance: ["initial-balance"] as const,
 };
 
 // --- Row <-> engine mappings -------------------------------------------------
@@ -273,6 +275,88 @@ export function useProfile() {
 export function useRefreshProfile() {
   const qc = useQueryClient();
   return () => qc.invalidateQueries({ queryKey: queries.profile });
+}
+
+// ---------------------------------------------------------------------------
+// Opening balance ("solde de départ"). One row per user in the initial_balance
+// table — the cash on hand at the start of the activity, the base of every
+// treasury figure (§3). RLS ("own rows") scopes it to the caller by user_id.
+//
+// When the user has never set one there is no row at all: we report
+// { amount: 0, setAt: null }, an explicit "no opening balance" state. We never
+// create a row on read and never fabricate a starting point.
+// ---------------------------------------------------------------------------
+export interface InitialBalance {
+  amount: number; // integer FCFA, 0 when none set
+  setAt: string | null; // "YYYY-MM-DD" when set, null when never set
+}
+
+// Read the user's opening balance. Absent → { amount: 0, setAt: null }.
+export function useInitialBalance(): {
+  data: InitialBalance;
+  isLoading: boolean;
+  error: unknown;
+  invalidate: () => void;
+} {
+  const { user } = useAuth();
+  const enabled = user !== null;
+  const qc = useQueryClient();
+  const query = useQuery<InitialBalance>({
+    queryKey: queries.initialBalance,
+    queryFn: async (): Promise<InitialBalance> => {
+      if (!user) throw new Error("not-authenticated");
+      const { data, error } = await supabase
+        .from("initial_balance")
+        .select("amount, set_at")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (data === null) return { amount: 0, setAt: null };
+      return {
+        amount: Number(data.amount),
+        setAt: data.set_at ? String(data.set_at) : null,
+      };
+    },
+    enabled,
+  });
+  return {
+    data: query.data ?? { amount: 0, setAt: null },
+    isLoading: query.isLoading,
+    error: query.error,
+    invalidate: () => void qc.invalidateQueries({ queryKey: queries.initialBalance }),
+  };
+}
+
+// Create or update the user's opening balance. Upsert on user_id (the table's
+// primary key) makes it idempotent — one row per user, set or replace. The
+// amount is coerced to a non-negative integer FCFA (the engine's currency
+// contract). RLS keeps the row scoped to the caller.
+export function useUpsertInitialBalance() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (amount: number): Promise<InitialBalance> => {
+      if (!user) throw new Error("not-authenticated");
+      const safe = Math.max(0, Math.trunc(amount));
+      const { data, error } = await supabase
+        .from("initial_balance")
+        .upsert(
+          { user_id: user.id, amount: safe, set_at: today() },
+          { onConflict: "user_id" },
+        )
+        .select("amount, set_at")
+        .single();
+      if (error) throw error;
+      return {
+        amount: Number(data.amount),
+        setAt: data.set_at ? String(data.set_at) : null,
+      };
+    },
+    onSuccess: (row: InitialBalance) => {
+      qc.setQueryData(queries.initialBalance, row);
+      qc.invalidateQueries({ queryKey: queries.initialBalance });
+    },
+  });
 }
 
 // ---- Clients & repayments (task 07) --------------------------------------
